@@ -130,12 +130,15 @@ final class TagSnapshots {
         if keepallselcteddayofweek {
             day.rawValue == date.getWeekday()
         } else {
-            if date.isSelectedDayOfWeek(day: day), date.dayMonth() > 24 {
-                true
-            } else {
-                false
-            }
+            date.isSelectedDayOfWeek(day: day) && Self.isLastWeekdayInMonth(date)
         }
+    }
+
+    /// True when the same weekday one week later falls in another month,
+    /// i.e. this is the last occurrence of its weekday in the month.
+    static func isLastWeekdayInMonth(_ date: Date, calendar: Calendar = .current) -> Bool {
+        guard let nextweek = calendar.date(byAdding: .day, value: 7, to: date) else { return false }
+        return calendar.isDate(nextweek, equalTo: date, toGranularity: .month) == false
     }
 
     private func setweekdaytokeep(snapdayoffweek: String) {

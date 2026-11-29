@@ -46,23 +46,33 @@ final class DeleteSnapshots {
             // Remaining number to delete
             let remaining = snapshotcatalogstodelete?.count ?? 0
             mysnapshotdata?.remainingsnapshotstodelete = (mysnapshotdata?.maxnumbertodelete ?? 0) - remaining
-            if let config = localeconfig {
-                let handlers = CreateCommandHandlers().createcommandhandlers(
-                    processTermination: processTermination
-                )
+            guard let config = localeconfig else {
+                stopdelete()
+                return
+            }
+            let handlers = CreateCommandHandlers().createcommandhandlers(
+                processTermination: processTermination
+            )
 
-                do {
-                    let delete = try ArgumentsSnapshotDeleteCatalogs(config: config, remotecatalog: remotecatalog)
-                    let process = ProcessCommand(command: delete.getCommand(),
-                                                 arguments: delete.getArguments(),
-                                                 handlers: handlers)
-                    try process.executeProcess()
-                } catch let err {
-                    let error = err
-                    SharedReference.shared.errorobject?.alert(error: error)
-                }
+            do {
+                let delete = try ArgumentsSnapshotDeleteCatalogs(config: config, remotecatalog: remotecatalog)
+                let process = ProcessCommand(command: delete.getCommand(),
+                                             arguments: delete.getArguments(),
+                                             handlers: handlers)
+                try process.executeProcess()
+            } catch let err {
+                let error = err
+                SharedReference.shared.errorobject?.alert(error: error)
+                // processTermination is never called when the process does not start,
+                // stop here so the progress view is dismissed.
+                stopdelete()
             }
         }
+    }
+
+    private func stopdelete() {
+        snapshotcatalogstodelete = nil
+        mysnapshotdata?.inprogressofdelete = false
     }
 
     init(config: SynchronizeConfiguration,
