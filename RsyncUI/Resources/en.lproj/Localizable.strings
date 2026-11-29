@@ -304,7 +304,7 @@
 "Snapshot" = "Snapshot";
 "Snapshot Number" = "Snapshot Number";
 "Snapshot and syncremote require rsync ver3.x" = "Snapshot and syncremote require rsync ver3.x";
-"Snapshotnum must be 1" = "Snapshotnum must be 1";
+"Snapshot number must be 1 or higher" = "Snapshot number must be 1 or higher";
 "Snapshots" = "Snapshots";
 "Some tasks are snapshots, cannot be exported" = "Some tasks are snapshots, cannot be exported";
 "Sorting logs" = "Sorting logs";

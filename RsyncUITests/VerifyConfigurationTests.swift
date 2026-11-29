@@ -258,4 +258,56 @@ struct VerifyConfigurationTests {
 
         #expect(result.snapshotnum == 3, "Snapshot should preserve provided snapshotnum")
     }
+
+    // MARK: - Update Tests
+
+    private func savedSnapshotTask() -> SynchronizeConfiguration {
+        var config = SynchronizeConfiguration()
+        config.hiddenID = 7
+        config.task = "snapshot"
+        config.localCatalog = "/Users/test/Documents"
+        config.offsiteCatalog = "/backup/Documents/"
+        config.backupID = "Old"
+        config.snapshotnum = 12
+        config.snaplast = 0
+        config.snapdayoffweek = StringDayofweek.friday.rawValue
+        config.sshport = 2222
+        config.parameter8 = "--exclude=.DS_Store"
+        config.dateRun = "01 Nov 2026 10:00"
+        return config
+    }
+
+    private func updateData(snapshotnum: Int?) -> NewTask {
+        NewTask("snapshot", "/Users/test/Documents", "/backup/Documents/",
+                nil, nil, "New", 7, snapshotnum)
+    }
+
+    @Test("Update keeps snapshot plan, SSH port and other settings not in the form")
+    func updateKeepsSettingsNotInForm() throws {
+        let originalVersion = SharedReference.shared.rsyncversion3
+        SharedReference.shared.rsyncversion3 = true
+        defer { SharedReference.shared.rsyncversion3 = originalVersion }
+
+        let saved = savedSnapshotTask()
+        let result = try #require(VerifyConfiguration().verify(updateData(snapshotnum: 12), existing: saved))
+
+        #expect(result.backupID == "New")
+        #expect(result.snapshotnum == 12)
+        #expect(result.snaplast == 0)
+        #expect(result.snapdayoffweek == StringDayofweek.friday.rawValue)
+        #expect(result.sshport == 2222)
+        #expect(VerifyConfiguration.sshPort(for: result, globalPort: 22) == 2222)
+        #expect(result.parameter8 == "--exclude=.DS_Store")
+        #expect(result.dateRun == "01 Nov 2026 10:00")
+    }
+
+    @Test("Update of a snapshot task rejects a snapshot number below 1", arguments: [nil, 0, -3] as [Int?])
+    func updateRejectsInvalidSnapshotNumber(_ snapshotnum: Int?) {
+        let originalVersion = SharedReference.shared.rsyncversion3
+        SharedReference.shared.rsyncversion3 = true
+        defer { SharedReference.shared.rsyncversion3 = originalVersion }
+
+        #expect(VerifyConfiguration().verify(updateData(snapshotnum: snapshotnum),
+                                             existing: savedSnapshotTask()) == nil)
+    }
 }
