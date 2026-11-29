@@ -120,6 +120,8 @@ final class ObservableAddConfigurations {
             backupID = config.backupID
             if config.task == SharedReference.shared.snapshot, let num = config.snapshotnum {
                 snapshotnum = String(num)
+            } else {
+                snapshotnum = ""
             }
         } else {
             selectedrsynccommand = .synchronize

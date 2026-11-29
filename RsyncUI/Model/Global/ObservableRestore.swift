@@ -17,8 +17,10 @@ final class ObservableRestore {
     var numberoffiles: Int = 0
     var dryrun: Bool = true
     var presentrestorelist = false
-    // Filenames in restore
+    // Filenames in restore, from List Files
     var restorefilelist: [RsyncOutputData] = []
+    /// Output from the last preview or restore, kept apart from the file list
+    var restoreoutput: [RsyncOutputData] = []
     var filestorestore: String = ""
     var selectedconfig: SynchronizeConfiguration? {
         didSet {
@@ -39,6 +41,7 @@ final class ObservableRestore {
 
     private func clearFileSelection() {
         restorefilelist.removeAll()
+        restoreoutput.removeAll()
         filestorestore = ""
     }
 
@@ -66,7 +69,7 @@ final class ObservableRestore {
         if dryrun {
             max = Double(stringoutputfromrsync?.count ?? 0)
         }
-        restorefilelist = CreateOutputforView().createoutputafterrestore(stringoutputfromrsync)
+        restoreoutput = CreateOutputforView().createoutputafterrestore(stringoutputfromrsync)
         restorefilesinprogress = false
         presentrestorelist = outcome == .success
         // Release streaming references to avoid retain cycles
@@ -170,33 +173,29 @@ final class ObservableRestore {
         // This is a hack for restore of files from last snapshot. Only files from the
         // last snapshot is allowed. The other fix is within the ArgumentsRestore class.
         // Restore arguments
-        if config.offsiteCatalog.hasSuffix("/") {
-            if let snapshotnum = config.snapshotnum {
-                config.offsiteCatalog + String(snapshotnum - 1).appending("/") + filestorestore.dropFirst(2)
-            } else {
-                ""
-            }
-        } else {
-            if let snapshotnum = config.snapshotnum {
-                config.offsiteCatalog + String(snapshotnum - 1).appending("/") + filestorestore.dropFirst(2) // drop first "./"
-            } else {
-                ""
-            }
-        }
+        // Snapshots are stored as offsiteCatalog + number, the same convention RsyncArguments uses.
+        guard let snapshotnum = config.snapshotnum else { return nil }
+        return config.offsiteCatalog + String(snapshotnum - 1) + "/" + filestorestore.dropFirst(2) // drop first "./"
     }
 
     private func computerestorearguments(forDisplay: Bool, destination: String) -> [String]? {
         // Restore arguments
         // Full restore
         if filestorestore == "./." {
-            if let config = try? configurationForRestore() {
+            if var config = try? configurationForRestore() {
+                // Restore the contents of the remote folder, not the folder itself, the same
+                // way a snapshot is restored. Without the slash the result depends on how the
+                // remote folder was typed.
+                if config.task != SharedReference.shared.snapshot, config.offsiteCatalog.hasSuffix("/") == false {
+                    config.offsiteCatalog += "/"
+                }
                 return ArgumentsRestore(config: config, restoresnapshotbyfiles: false, destination: destination).argumentsrestore(dryRun: dryrun,
                                                                                                                                   forDisplay: forDisplay)
             }
         } else {
             // Restore by file
             if var localconf = try? configurationForRestore() {
-                let snapshot: Bool = (localconf.snapshotnum != nil) ? true : false
+                let snapshot = localconf.task == SharedReference.shared.snapshot
                 if snapshot {
                     localconf.offsiteCatalog = verifyrestorefilesnapshot(localconf, filestorestore) ?? ""
                     guard localconf.offsiteCatalog.isEmpty == false else { return nil }

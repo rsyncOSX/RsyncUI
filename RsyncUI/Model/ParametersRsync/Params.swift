@@ -46,7 +46,8 @@ struct Params {
                 offsiteCatalog: config.offsiteCatalog,
                 sharedPathForRestore: restorePath ?? SharedReference.shared.pathforrestore ?? ""
             ),
-            snapshotNumber: config.snapshotnum,
+            // Only snapshot tasks have a snapshot number, ignore a number left on other tasks
+            snapshotNumber: config.task == SharedReference.shared.snapshot ? config.snapshotnum : nil,
             isRsyncDaemon: rsyncdaemon, // Use Bool instead of -1/1
             rsyncVersion3: SharedReference.shared.rsyncversion3
         )
