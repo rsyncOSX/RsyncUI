@@ -157,7 +157,7 @@ struct SnapshotsView: View {
         Picker("",
                selection: $snapdayofweek) {
             ForEach(StringDayofweek.allCases) { Text(LocalizedStringKey($0.description))
-                .tag($0)
+                .tag($0.rawValue)
             }
         }
         .pickerStyle(.automatic)
@@ -168,7 +168,7 @@ struct SnapshotsView: View {
         Picker("",
                selection: $snaplast) {
             ForEach(PlanSnapshots.allCases) { Text(LocalizedStringKey($0.description))
-                .tag($0)
+                .tag($0.rawValue)
             }
         }
         .pickerStyle(.automatic)
