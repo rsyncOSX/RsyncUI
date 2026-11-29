@@ -12,7 +12,9 @@ If RsyncUI is useful to you, a ⭐ on [the repository](https://github.com/rsyncO
 
 ## RsyncUI 3.6.0 - to be released sometime later in December 2026 after sufficent user testing.
 
-RsyncUI 3.6.0 brings the redesigned interface and the Shortcuts support, together with a few bug fixes. A detailed list of the changes is in [Docs/version360updates.md](Docs/version360updates.md). To see what is new [please read](https://rsyncui.netlify.app/docs/version-360/). 
+RsyncUI 3.6.0 brings the redesigned interface and the Shortcuts support, together with a few bug fixes. A detailed list of the changes is in [Docs/version360updates.md](Docs/version360updates.md). To see what is new [please read](https://rsyncui.netlify.app/docs/version-360/).
+
+Before release, parts of the code are reviewed with [Claude Code](https://claude.com/claude-code), one area at a time, looking for logic errors and edge cases. Each finding is checked against the code, fixed with a unit test where possible, and listed in the changes document.
 
 ## Requirements
 

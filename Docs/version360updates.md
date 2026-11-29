@@ -2,8 +2,26 @@
 
 Compared: RsyncUI 3.6.0 build 219 (branch `version-3.6.0`) against RsyncUI 3.5.1 build 217 (`c2792f65`).
 The changes come from RsyncUI-next, where they were tested as 3.9.0 (a preview of 4.0.0).
-The Swift code of build 218 is the same as RsyncUI-next. Build 219 adds the snapshot and task-update fixes in items 19–21.
+The Swift code of build 218 is the same as RsyncUI-next. Build 219 adds the snapshot, task-update and restore fixes in items 19–22.
 Only `.swift` files are included. Resources, localizations and the Xcode project are left out.
+
+## Overview of the fixes in build 219
+
+Build 219 is a set of bug fixes found by reviewing the snapshot, task update and restore code. Most of them are edge cases, but four can happen in normal use:
+
+- **Editing a snapshot task erased its snapshot plan.** Any save in the Add/Edit form, even a changed backup ID, reset the plan to Sunday and "every". *(item 21)*
+- **A restore preview replaced the list of files.** After a preview the list showed the rsync output, so picking another item gave a broken path. *(item 22)*
+- **Plan "last" missed the last weekday of some months.** When it fell on the 22nd–24th, every snapshot that month was tagged *Delete*. This happens about once a year for each weekday. Tagging only labels snapshots; nothing is deleted until you delete it. *(item 19)*
+- **"Restore everything" depended on how the remote folder was typed.** Without a trailing `/`, the files were restored into a subfolder of the destination. *(item 22)*
+
+The other fixes only matter in less common situations:
+
+- The delete progress got stuck if a delete could not start. *(item 20)*
+- On update, the server check used the global SSH port instead of the task's own port. *(item 21)*
+- An invalid snapshot number, typed when changing it, was silently reset to 1. *(item 21)*
+- A snapshot number could be left on a synchronize task, which made restore fail. *(item 22)*
+- Files with `bytes` or `speedup` in their names were hidden from the restore list. *(item 22)*
+- The snapshot plan pickers may not have updated their setting. *(item 20)*
 
 ## Short list
 
@@ -28,6 +46,7 @@ Only `.swift` files are included. Resources, localizations and the Xcode project
 19. **Snapshot plan "last":** the last chosen weekday of a month is found also when it falls before the 25th, so no month is left without a kept snapshot. *(build 219)*
 20. **Snapshots view:** deleting snapshots no longer leaves the progress view stuck when a delete cannot start, and the two plan pickers update their setting. *(build 219)*
 21. **Updating a task:** editing a task keeps its snapshot plan, SSH port and other saved settings, and an invalid snapshot number is rejected instead of reset to 1. *(build 219)*
+22. **Restore:** a preview no longer replaces the list of files, "Restore everything" always restores the folder contents, a snapshot number left on other tasks is ignored, and the file list no longer hides real files. *(build 219)*
 
 ---
 
@@ -157,7 +176,7 @@ Only `.swift` files are included. Resources, localizations and the Xcode project
 
 ### 18. New unit tests – `RsyncUITests/`
 
-`CommandDisplayTests`, `DisplayTextTests`, `GlobalSSHSettingsTests`, `HiddenConfigurationsTests`, `LogfileSizeWarningTests`, `ObservableParametersRsyncTests`, `ShortcutsApprovalTests`, `SnapshotSSHPortTests`, `SynchronizeScopeTests`, `TagSnapshotsTests`, `UnreadableLogStoreTests` and `UnreportedFailureAlertTests` are new. `ObservableAddConfigurationsTests` is extended. Build 219 adds tests for the last-weekday rule and for task updates (`TagSnapshotsTests`, `VerifyConfigurationTests`).
+`CommandDisplayTests`, `DisplayTextTests`, `GlobalSSHSettingsTests`, `HiddenConfigurationsTests`, `LogfileSizeWarningTests`, `ObservableParametersRsyncTests`, `ShortcutsApprovalTests`, `SnapshotSSHPortTests`, `SynchronizeScopeTests`, `TagSnapshotsTests`, `UnreadableLogStoreTests` and `UnreportedFailureAlertTests` are new. `ObservableAddConfigurationsTests` is extended. Build 219 adds tests for the last-weekday rule, task updates and restore (`TagSnapshotsTests`, `VerifyConfigurationTests`, `RestoreFixesTests`).
 
 ### 19. Snapshot plan "last" – `TagSnapshots.isLastWeekdayInMonth`
 
@@ -182,3 +201,17 @@ Only `.swift` files are included. Resources, localizations and the Xcode project
 - Updating a snapshot task with an empty, zero or invalid snapshot number is rejected with "Snapshot number must be 1 or higher".
 
 **Why:** `verify` used to build a new, empty configuration. Every edit in the Add/Edit form erased the snapshot plan, and the server check used the global port or 22, so tasks on a custom port failed with "not connected". An invalid number was silently reset to 1, which made the next run write into the existing first snapshot.
+
+### 22. Restore – `ObservableRestore`, `RestoreTableView`, `TrimOutputForRestore`, `Params`, `ObservableAddConfigurations.updateview`
+
+**What:**
+- The output of a preview or restore is kept in its own list (`restoreoutput`), apart from the list of files.
+- *Restore everything* for a task that is not a snapshot task adds a trailing `/` to the remote folder, so its contents are restored into the destination.
+- A snapshot number is only used for snapshot tasks. `Params`, the restore code and `verify` ignore it on other tasks, and the Add/Edit form clears it when another kind of task is selected.
+- The file list only accepts `rsync --list-only` entries (permissions, size, date, time and name). Only a file named `.DS_Store` is left out.
+
+**Why:**
+- The output used to replace the file list. Its lines do not start with `./`, so clicking one selected a path with its first two characters cut off, and the restore failed.
+- Without the trailing slash, rsync restored the folder itself, so the files ended up in `destination/Folder/`.
+- The form kept the snapshot number of the previous snapshot task and saved it onto the next task. Restore then read from `<folder>/<N-1>/`, which does not exist.
+- The old filter dropped any line containing `bytes`, `speedup` or `.DS_Store`, which also hid real files and folders.
