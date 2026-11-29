@@ -67,7 +67,7 @@ struct RestoreTableView: View {
             Text(restore.restoreSummary + String(localized: "\n\nExisting files in the destination may be replaced."))
         }
         .navigationDestination(isPresented: $restore.presentrestorelist) {
-            OutputRsyncView(output: restore.restorefilelist)
+            OutputRsyncView(output: restore.restoreoutput)
         }
         .padding()
     }
@@ -114,8 +114,7 @@ struct RestoreTableView: View {
         ToolbarItem {
             if restore.selectedconfig?.task != SharedReference.shared.syncremote,
                restore.selectedconfig?.offsiteServer.isEmpty == false,
-               restore.restorefilelist.count > 0,
-               restore.filestorestore.isEmpty == false {
+               restore.restoreoutput.isEmpty == false {
                 Button {
                     guard SharedReference.shared.process == nil, restore.selectedconfig != nil else { return }
                     restore.presentrestorelist = true

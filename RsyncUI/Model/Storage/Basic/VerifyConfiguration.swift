@@ -67,7 +67,9 @@ final class VerifyConfiguration: Connected {
             propagateError(error: ValidateInputError.snapshotnum)
             return nil
         }
-        newconfig.snapshotnum = (data.snapshotnum ?? 0) > 0 ? data.snapshotnum : nil
+        // Only snapshot tasks have a snapshot number
+        newconfig.snapshotnum = data.newtask == SharedReference.shared.snapshot &&
+            (data.snapshotnum ?? 0) > 0 ? data.snapshotnum : nil
 
         handleSnapshotAndSyncRemote(data: data, newconfig: &newconfig)
 
