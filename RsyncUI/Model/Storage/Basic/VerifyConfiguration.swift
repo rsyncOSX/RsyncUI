@@ -28,7 +28,7 @@ enum ValidateInputError: LocalizedError {
         case .offsiteserver:
             String(localized: "Servername cannot be empty")
         case .snapshotnum:
-            String(localized: "Snapshotnum must be 1")
+            String(localized: "Snapshot number must be 1 or higher")
         case .rsyncversion2:
             String(localized: "Snapshot and syncremote require rsync ver3.x")
         }
@@ -37,17 +37,21 @@ enum ValidateInputError: LocalizedError {
 
 @MainActor
 final class VerifyConfiguration: Connected {
-    /// Verify parameters for new config.
-    func verify(_ data: NewTask) -> SynchronizeConfiguration? {
-        var newconfig = SynchronizeConfiguration()
+    /// Verify parameters for a new or an updated config.
+    /// When updating, pass the saved task as `existing`: the result then keeps the
+    /// settings the form does not show, such as the SSH port and the snapshot plan.
+    func verify(_ data: NewTask, existing: SynchronizeConfiguration? = nil) -> SynchronizeConfiguration? {
+        var newconfig = existing ?? SynchronizeConfiguration()
         newconfig.task = data.newtask
         newconfig.backupID = data.newbackupID ?? ""
         newconfig.localCatalog = data.newlocalCatalog
         newconfig.offsiteCatalog = data.newoffsiteCatalog
         newconfig.offsiteServer = data.newoffsiteServer ?? ""
         newconfig.offsiteUsername = data.newoffsiteUsername ?? ""
-        newconfig.parameter4 = nil
-        newconfig.dateRun = ""
+        if existing == nil {
+            newconfig.parameter4 = nil
+            newconfig.dateRun = ""
+        }
         if let hiddenID = data.hiddenID {
             newconfig.hiddenID = hiddenID
         }
@@ -56,6 +60,13 @@ final class VerifyConfiguration: Connected {
             return nil
         }
 
+        // Updating a snapshot task: never fall back to 1, that would make the
+        // next run write into the existing first snapshot.
+        if existing != nil, data.newtask == SharedReference.shared.snapshot,
+           (data.snapshotnum ?? 0) < 1 {
+            propagateError(error: ValidateInputError.snapshotnum)
+            return nil
+        }
         newconfig.snapshotnum = (data.snapshotnum ?? 0) > 0 ? data.snapshotnum : nil
 
         handleSnapshotAndSyncRemote(data: data, newconfig: &newconfig)
@@ -141,11 +152,6 @@ final class VerifyConfiguration: Connected {
         guard SharedReference.shared.rsyncversion3 else {
             Logger.process.warning("VerifyConfiguration: snapshots requiere version 3.x of rsync.")
             throw ValidateInputError.rsyncversion2
-        }
-
-        guard config.snapshotnum != nil else {
-            Logger.process.warning("VerifyConfiguration: snapshotnum not set.")
-            throw ValidateInputError.snapshotnum
         }
         guard connected(server: config.offsiteServer, port: Self.sshPort(for: config)) else {
             Logger.process.warning("VerifyConfiguration: not connected to remote server.")

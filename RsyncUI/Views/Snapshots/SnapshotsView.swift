@@ -157,7 +157,7 @@ struct SnapshotsView: View {
         Picker("",
                selection: $snapdayofweek) {
             ForEach(StringDayofweek.allCases) { Text(LocalizedStringKey($0.description))
-                .tag($0)
+                .tag($0.rawValue)
             }
         }
         .pickerStyle(.automatic)
@@ -168,7 +168,7 @@ struct SnapshotsView: View {
         Picker("",
                selection: $snaplast) {
             ForEach(PlanSnapshots.allCases) { Text(LocalizedStringKey($0.description))
-                .tag($0)
+                .tag($0.rawValue)
             }
         }
         .pickerStyle(.automatic)
@@ -247,9 +247,9 @@ extension SnapshotsView {
             guard config.task == SharedReference.shared.snapshot, (snapshotdata.getsnapshotdata()?.count ?? 0) > 0 else { return }
             var localsnaplast = 0
             if snaplast == PlanSnapshots.last.rawValue {
-                localsnaplast = 0 // keep selected day of week every week of month
+                localsnaplast = 0 // keep last selected day of week pr month
             } else {
-                localsnaplast = 1 // keep last selected day of week pr month
+                localsnaplast = 1 // keep selected day of week every week of month
             }
             let tagged = TagSnapshots(plan: localsnaplast,
                                       snapdayoffweek: snapdayofweek,

@@ -1,8 +1,8 @@
-# RsyncUI 3.6.0 (build 218): Swift and SwiftUI changes
+# RsyncUI 3.6.0: Swift and SwiftUI changes
 
-Compared: RsyncUI 3.6.0 build 218 (branch `version-3.6.0`) against RsyncUI 3.5.1 build 217 (`c2792f65`).
+Compared: RsyncUI 3.6.0 build 219 (branch `version-3.6.0`) against RsyncUI 3.5.1 build 217 (`c2792f65`).
 The changes come from RsyncUI-next, where they were tested as 3.9.0 (a preview of 4.0.0).
-The Swift code of 3.6.0 is the same as RsyncUI-next.
+The Swift code of build 218 is the same as RsyncUI-next. Build 219 adds the snapshot and task-update fixes in items 19–21.
 Only `.swift` files are included. Resources, localizations and the Xcode project are left out.
 
 ## Short list
@@ -25,6 +25,9 @@ Only `.swift` files are included. Resources, localizations and the Xcode project
 16. **Keyboard command plumbing:** the hidden "trigger" views are replaced by `onChange`, and menu commands are disabled when they cannot be used.
 17. **Smaller display fixes:** "1 file" instead of "1 files", correct singular and plural for min/hour/day, and "Never run" for new tasks.
 18. **Tests:** 13 new test files cover the fixes above.
+19. **Snapshot plan "last":** the last chosen weekday of a month is found also when it falls before the 25th, so no month is left without a kept snapshot. *(build 219)*
+20. **Snapshots view:** deleting snapshots no longer leaves the progress view stuck when a delete cannot start, and the two plan pickers update their setting. *(build 219)*
+21. **Updating a task:** editing a task keeps its snapshot plan, SSH port and other saved settings, and an invalid snapshot number is rejected instead of reset to 1. *(build 219)*
 
 ---
 
@@ -154,4 +157,28 @@ Only `.swift` files are included. Resources, localizations and the Xcode project
 
 ### 18. New unit tests – `RsyncUITests/`
 
-`CommandDisplayTests`, `DisplayTextTests`, `GlobalSSHSettingsTests`, `HiddenConfigurationsTests`, `LogfileSizeWarningTests`, `ObservableParametersRsyncTests`, `ShortcutsApprovalTests`, `SnapshotSSHPortTests`, `SynchronizeScopeTests`, `TagSnapshotsTests`, `UnreadableLogStoreTests` and `UnreportedFailureAlertTests` are new. `ObservableAddConfigurationsTests` is extended.
+`CommandDisplayTests`, `DisplayTextTests`, `GlobalSSHSettingsTests`, `HiddenConfigurationsTests`, `LogfileSizeWarningTests`, `ObservableParametersRsyncTests`, `ShortcutsApprovalTests`, `SnapshotSSHPortTests`, `SynchronizeScopeTests`, `TagSnapshotsTests`, `UnreadableLogStoreTests` and `UnreportedFailureAlertTests` are new. `ObservableAddConfigurationsTests` is extended. Build 219 adds tests for the last-weekday rule and for task updates (`TagSnapshotsTests`, `VerifyConfigurationTests`).
+
+### 19. Snapshot plan "last" – `TagSnapshots.isLastWeekdayInMonth`
+
+**What:** With the plan "last", a snapshot is kept when it is on the chosen weekday and the same weekday one week later is in the next month. Before, the test was "day of month after the 24th".
+
+**Why:** The last occurrence of a weekday can be the 24th in a 30-day month, and the 22nd to the 24th in February. Those snapshots were tagged *Delete*, so the month kept no snapshot at all. For example, with Friday chosen, every Friday in April 2026 was tagged *Delete* (the last one is the 24th).
+
+### 20. Snapshots view – `DeleteSnapshots`, `SnapshotsView`
+
+**What:**
+- When a delete process cannot start, the error is shown, the rest of the batch is stopped and the progress view is closed.
+- The *last/every* and weekday pickers tag their options with the `String` value they select (`rawValue`), not the enum value.
+- The comments for plan 0 and plan 1 in `tagSnapshots()` are corrected.
+
+**Why:** A failed start never called the termination handler, so `inprogressofdelete` stayed `true` and *Deleting snapshots* stayed on screen. With tags of the wrong type, SwiftUI could not match the selection to an option.
+
+### 21. Updating a task – `VerifyConfiguration.verify(_:existing:)`, `ObservableAddConfigurations.updateConfig`
+
+**What:**
+- When a task is updated, `verify` starts from the saved task, so settings the form does not show (snapshot plan, SSH port, parameters, last run date) are kept.
+- The remote server check for snapshot tasks therefore uses the task's own SSH port on update too.
+- Updating a snapshot task with an empty, zero or invalid snapshot number is rejected with "Snapshot number must be 1 or higher".
+
+**Why:** `verify` used to build a new, empty configuration. Every edit in the Add/Edit form erased the snapshot plan, and the server check used the global port or 22, so tasks on a custom port failed with "not connected". An invalid number was silently reset to 1, which made the next run write into the existing first snapshot.

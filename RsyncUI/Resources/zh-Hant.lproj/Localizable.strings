@@ -304,7 +304,7 @@
 "Snapshot" = "快照";
 "Snapshot Number" = "快照編號";
 "Snapshot and syncremote require rsync ver3.x" = "快照和遠端拉取（syncremote）需要 rsync 3.x";
-"Snapshotnum must be 1" = "快照編號必須為 1";
+"Snapshot number must be 1 or higher" = "快照編號必須大於或等於 1";
 "Snapshots" = "快照";
 "Some tasks are snapshots, cannot be exported" = "部分任務為快照任務，無法匯出";
 "Sorting logs" = "日誌排序";

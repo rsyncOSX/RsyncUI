@@ -50,13 +50,11 @@ final class ObservableAddConfigurations {
     }
 
     func updateConfig(_ profile: String?, _ configurations: [SynchronizeConfiguration]?) async -> [SynchronizeConfiguration]? {
-        var mysnapshotnum = 0
+        // An empty or invalid number is passed as 0, verify rejects it for snapshot tasks
+        let mysnapshotnum = Int(snapshotnum.trimmingCharacters(in: .whitespaces)) ?? 0
 
-        if snapshotnum.isEmpty == false, Int(snapshotnum) != nil {
-            mysnapshotnum = Int(snapshotnum) ?? 1
-        }
-
-        guard let hiddenID = selectedconfig?.hiddenID else { return nil }
+        guard let selectedconfig else { return nil }
+        let hiddenID = selectedconfig.hiddenID
         let updateddata = NewTask(selectedrsynccommand.rawValue,
                                   localcatalog.replacingOccurrences(of: "\"", with: ""),
                                   remotecatalog.replacingOccurrences(of: "\"", with: ""),
@@ -65,9 +63,9 @@ final class ObservableAddConfigurations {
                                   remoteserver,
                                   backupID,
                                   hiddenID,
-                                  Int(mysnapshotnum))
+                                  mysnapshotnum)
 
-        if let updatedconfig = VerifyConfiguration().verify(updateddata) {
+        if let updatedconfig = VerifyConfiguration().verify(updateddata, existing: selectedconfig) {
             let updateconfigurations =
                 UpdateConfigurations(profile: profile,
                                      configurations: configurations)
