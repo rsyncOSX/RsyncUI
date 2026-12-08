@@ -2,16 +2,11 @@
 [![GitHub license](https://img.shields.io/github/license/rsyncOSX/RsyncUI)](https://github.com/rsyncOSX/RsyncUI/blob/main/Licence.MD)
 ![GitHub Releases](https://img.shields.io/github/downloads/rsyncosx/RsyncUI/v3.6.0/total)
 ![GitHub Releases](https://img.shields.io/github/downloads/rsyncosx/RsyncUI/v3.5.0/total)
-![GitHub Releases](https://img.shields.io/github/downloads/rsyncosx/RsyncUI/v3.1.0/total)
 [![GitHub issues](https://img.shields.io/github/issues/rsyncOSX/RsyncUI)](https://github.com/rsyncOSX/RsyncUI/issues)
 
 RsyncUI is a SwiftUI macOS GUI for [rsync](https://github.com/WayneD/rsync) — it handles task organisation and parameter configuration so you can get the most out of rsync without touching the command line.
 
 If RsyncUI is useful to you, a ⭐ on [the repository](https://github.com/rsyncOSX/RsyncUI) is always appreciated!
-
-## RsyncUI 3.6.0 - to be released sometime later in December 2026 after sufficent user testing.
-
-RsyncUI 3.6.0 brings the redesigned interface and the Shortcuts support, together with a few bug fixes. A detailed list of the changes is in [Docs/version360updates.md](Docs/version360updates.md). To see what is new [please read](https://rsyncui.netlify.app/docs/version-360/). Parts of the code are reviewed with Claude Code, one area at a time, looking for logic errors and edge cases. Each finding is checked against the code, fixed with a unit test where possible, and listed in the changes document.
 
 ## Requirements
 
@@ -29,8 +24,7 @@ Or download directly from the [releases page](https://github.com/rsyncOSX/RsyncU
 
 ## Latest release
 
-- v3.6.0 — not yet released
-- v3.5.0 — November 21, 2026 — current stable release
+- v3.6.0 — December 8, 2026 
 
 ## Documentation
 

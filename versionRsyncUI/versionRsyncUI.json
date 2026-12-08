@@ -1,34 +1,42 @@
 [
   {
     "version": "3.0.0",
-    "url": "https://github.com/rsyncOSX/RsyncUI/releases/download/v3.5.0/RsyncUI.3.5.0.dmg"
+    "url": "https://github.com/rsyncOSX/RsyncUI/releases/download/v3.6.0/RsyncUI.3.6.0.dmg"
   },
   {
     "version": "3.0.2",
-    "url": "https://github.com/rsyncOSX/RsyncUI/releases/download/v3.5.0/RsyncUI.3.5.0.dmg"
+    "url": "https://github.com/rsyncOSX/RsyncUI/releases/download/v3.6.0/RsyncUI.3.6.0.dmg"
   },
   {
     "version": "3.0.3",
-    "url": "https://github.com/rsyncOSX/RsyncUI/releases/download/v3.5.0/RsyncUI.3.5.0.dmg"
+    "url": "https://github.com/rsyncOSX/RsyncUI/releases/download/v3.6.0/RsyncUI.3.6.0.dmg"
   },
   {
     "version": "3.0.4",
-    "url": "https://github.com/rsyncOSX/RsyncUI/releases/download/v3.5.0/RsyncUI.3.5.0.dmg"
+    "url": "https://github.com/rsyncOSX/RsyncUI/releases/download/v3.6.0/RsyncUI.3.6.0.dmg"
   },
   {
     "version": "3.0.5",
-    "url": "https://github.com/rsyncOSX/RsyncUI/releases/download/v3.5.0/RsyncUI.3.5.0.dmg"
+    "url": "https://github.com/rsyncOSX/RsyncUI/releases/download/v3.6.0/RsyncUI.3.6.0.dmg"
   },
   {
     "version": "3.0.6",
-    "url": "https://github.com/rsyncOSX/RsyncUI/releases/download/v3.5.0/RsyncUI.3.5.0.dmg"
+    "url": "https://github.com/rsyncOSX/RsyncUI/releases/download/v3.6.0/RsyncUI.3.6.0.dmg"
   },
   {
     "version": "3.1.0",
-    "url": "https://github.com/rsyncOSX/RsyncUI/releases/download/v3.5.0/RsyncUI.3.5.0.dmg"
+    "url": "https://github.com/rsyncOSX/RsyncUI/releases/download/v3.6.0/RsyncUI.3.6.0.dmg"
   },
   {
     "version": "3.2.0",
-    "url": "https://github.com/rsyncOSX/RsyncUI/releases/download/v3.5.0/RsyncUI.3.5.0.dmg"
+    "url": "https://github.com/rsyncOSX/RsyncUI/releases/download/v3.6.0/RsyncUI.3.6.0.dmg"
+  },
+  {
+    "version": "3.5.0",
+    "url": "https://github.com/rsyncOSX/RsyncUI/releases/download/v3.6.0/RsyncUI.3.6.0.dmg"
+  },
+  {
+    "version": "3.5.1",
+    "url": "https://github.com/rsyncOSX/RsyncUI/releases/download/v3.6.0/RsyncUI.3.6.0.dmg"
   }
 ]
