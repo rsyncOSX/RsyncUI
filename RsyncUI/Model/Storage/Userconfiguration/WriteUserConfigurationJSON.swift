@@ -33,6 +33,7 @@ enum WriteUserConfigurationJSON {
             synchronizewithouttimedelay: userconfiguration.synchronizewithouttimedelay,
             sidebarishidden: userconfiguration.sidebarishidden,
             observemountedvolumes: userconfiguration.observemountedvolumes,
+            continueonmissingvolume: userconfiguration.continueonmissingvolume,
             alwaysshowestimateddetailsview: userconfiguration.alwaysshowestimateddetailsview,
             silencemissingstats: userconfiguration.silencemissingstats,
             validatearguments: userconfiguration.validatearguments
@@ -63,6 +64,7 @@ private struct StoredUserConfiguration: Codable {
     var synchronizewithouttimedelay: Int
     var sidebarishidden: Int
     var observemountedvolumes: Int
+    var continueonmissingvolume: Int
     var alwaysshowestimateddetailsview: Int
     var silencemissingstats: Int
     var validatearguments: Int

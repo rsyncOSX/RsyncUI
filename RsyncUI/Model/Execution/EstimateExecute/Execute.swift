@@ -30,6 +30,8 @@ final class Execute {
     private var isFinalizing = false
     private var isFinished = false
     private var detailLogTasks = [Task<Bool, Never>]()
+    /// Tasks skipped because a local volume is not mounted
+    private var skipped: [(name: String, volume: String)] = []
 
     let defaultstats = "0 files : 0.00 MB in 0.00 seconds"
 
@@ -68,6 +70,10 @@ final class Execute {
         guard !isFinalizing, !isFinished else { return }
         isFinalizing = true
         stackoftasks = nil
+        if !skipped.isEmpty {
+            SharedReference.shared.errorobject?.alert(error: MissingVolumeNotice(tasks: skipped))
+            skipped = []
+        }
         Task { [self] in
             var saved = true
             for task in detailLogTasks {
@@ -111,23 +117,27 @@ final class Execute {
 
     private func startexecution() {
         guard !isCancelled, !(stackoftasks?.isEmpty ?? true) else { return }
-        streamingHandlers = CreateStreamingHandlers().createResultHandlers(
-            fileHandler: localfileHandler,
-            processTermination: { output, hiddenID, outcome in
-                self.logDetails(output)
-                guard !self.isCancelled, outcome == .success else {
-                    self.finishFailedExecution()
-                    return
-                }
-                self.processTermination(stringoutputfromrsync: output, hiddenID)
-            }
-        )
-
         if let localhiddenID = stackoftasks?.removeFirst() {
             // For display progress of synchronization of correct task
             localprogressdetails?.hiddenIDatwork = localhiddenID
             if let config = getConfig(localhiddenID), let arguments = ArgumentsSynchronize(config: config).argumentsSynchronize(dryRun: false,
                                                                                                                                 forDisplay: false) {
+                streamingHandlers = CreateStreamingHandlers().createResultHandlers(
+                    config: config,
+                    fileHandler: localfileHandler,
+                    processTermination: { output, hiddenID, outcome in
+                        self.logDetails(output)
+                        if !self.isCancelled, outcome == .skipped {
+                            self.skipTask(config, next: self.startexecution)
+                            return
+                        }
+                        guard !self.isCancelled, outcome == .success else {
+                            self.finishFailedExecution()
+                            return
+                        }
+                        self.processTermination(stringoutputfromrsync: output, hiddenID)
+                    }
+                )
                 guard let streamingHandlers else {
                     finishFailedExecution()
                     return
@@ -171,20 +181,24 @@ final class Execute {
 
     private func startexecution_noestimate() {
         guard !isCancelled, !(stackoftasks?.isEmpty ?? true) else { return }
-        streamingHandlers = CreateStreamingHandlers().createResultHandlers(
-            fileHandler: localfileHandler,
-            processTermination: { output, hiddenID, outcome in
-                self.logDetails(output)
-                guard !self.isCancelled, outcome == .success else {
-                    self.finishFailedExecution()
-                    return
-                }
-                self.processTermination_noestimation(stringoutputfromrsync: output, hiddenID)
-            }
-        )
-
         if let localhiddenID = stackoftasks?.removeFirst(), let config = getConfig(localhiddenID), let arguments = ArgumentsSynchronize(config: config).argumentsSynchronize(dryRun: false,
                                                                                                                                                                              forDisplay: false) {
+            streamingHandlers = CreateStreamingHandlers().createResultHandlers(
+                config: config,
+                fileHandler: localfileHandler,
+                processTermination: { output, hiddenID, outcome in
+                    self.logDetails(output)
+                    if !self.isCancelled, outcome == .skipped {
+                        self.skipTask(config, next: self.startexecution_noestimate)
+                        return
+                    }
+                    guard !self.isCancelled, outcome == .success else {
+                        self.finishFailedExecution()
+                        return
+                    }
+                    self.processTermination_noestimation(stringoutputfromrsync: output, hiddenID)
+                }
+            )
             // Must check valid rsync exists
             guard SharedReference.shared.norsync == false, config.task != SharedReference.shared.halted else {
                 finishFailedExecution()
@@ -324,6 +338,19 @@ final class Execute {
 }
 
 extension Execute {
+    /// The volume is not mounted: no log record and no date update for the task, continue with the next.
+    private func skipTask(_ config: SynchronizeConfiguration, next: () -> Void) {
+        let volume = MissingVolume.path(for: config) ?? ""
+        Logger.process.debugMessageOnly("Execute: skipped \(config.backupID), volume \(volume) not mounted")
+        skipped.append(MissingVolumeNotice.entry(config, volume: volume))
+        guard !(stackoftasks?.isEmpty ?? true) else {
+            finalize(.success)
+            return
+        }
+        releaseStreamingReferences()
+        next()
+    }
+
     private func processTermination(stringoutputfromrsync: [String]?, _ hiddenID: Int?) {
         guard let hiddenID else {
             finishFailedExecution()

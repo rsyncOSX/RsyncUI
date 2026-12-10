@@ -105,6 +105,8 @@ final class SharedReference {
     // let bundleIdentifier: String = "no.blogspot.RsyncUI"
     @ObservationIgnored var sidebarishidden: Bool = false
     @ObservationIgnored var observemountedvolumes: Bool = false
+    /// Skip tasks whose local volume is not mounted instead of stopping estimate and execute
+    @ObservationIgnored var continueonmissingvolume: Bool = false
     @ObservationIgnored var alwaysshowestimateddetailsview: Bool = true
     /// Value for alert tagging
     let alerttagginglines = 20

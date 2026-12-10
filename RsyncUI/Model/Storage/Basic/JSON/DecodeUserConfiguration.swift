@@ -32,6 +32,8 @@ struct DecodeUserConfiguration: Codable {
     let sidebarishidden: Int?
     /// Observe mounting local atteched discs
     let observemountedvolumes: Int?
+    /// Continue estimate and execute when a volume is not mounted
+    let continueonmissingvolume: Int?
     /// Alwasy show the summarized estimate view
     let alwaysshowestimateddetailsview: Int?
     /// Silence missing stats
@@ -54,6 +56,7 @@ struct DecodeUserConfiguration: Codable {
         case synchronizewithouttimedelay
         case sidebarishidden
         case observemountedvolumes
+        case continueonmissingvolume
         case alwaysshowestimateddetailsview
         case silencemissingstats
         case validatearguments
@@ -75,6 +78,7 @@ struct DecodeUserConfiguration: Codable {
         synchronizewithouttimedelay = try values.decodeIfPresent(Int.self, forKey: .synchronizewithouttimedelay)
         sidebarishidden = try values.decodeIfPresent(Int.self, forKey: .sidebarishidden)
         observemountedvolumes = try values.decodeIfPresent(Int.self, forKey: .observemountedvolumes)
+        continueonmissingvolume = try values.decodeIfPresent(Int.self, forKey: .continueonmissingvolume)
         alwaysshowestimateddetailsview = try values.decodeIfPresent(Int.self, forKey: .alwaysshowestimateddetailsview)
         silencemissingstats = try values.decodeIfPresent(Int.self, forKey: .silencemissingstats)
         validatearguments = try values.decodeIfPresent(Int.self, forKey: .validatearguments)

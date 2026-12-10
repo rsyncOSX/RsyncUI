@@ -27,11 +27,16 @@ struct CreateStreamingHandlers {
 
     /// Completion includes the actual process result, independent of output parsing.
     /// A failed exit that nothing else reported is shown to the user with its exit code.
+    /// With `config` and "Continue if a volume is not mounted" on, a failure caused by a
+    /// missing local volume is not alerted and completes as `.skipped`.
     func createResultHandlers(
+        config: SynchronizeConfiguration? = nil,
         fileHandler: @escaping (Int) -> Void,
         processTermination: @escaping ([String]?, Int?, StreamingProcessOutcome) -> Void
     ) -> ProcessHandlers {
-        makeHandlers(fileHandler: fileHandler, reportUnreportedFailure: true, processTermination: processTermination)
+        makeHandlers(fileHandler: fileHandler, reportUnreportedFailure: true,
+                     skipConfig: SharedReference.shared.continueonmissingvolume ? config : nil,
+                     processTermination: processTermination)
     }
 
     /// With "Check for error in output" off, RsyncProcessStreaming does not report a
@@ -46,6 +51,7 @@ struct CreateStreamingHandlers {
     private func makeHandlers(
         fileHandler: @escaping (Int) -> Void,
         reportUnreportedFailure: Bool,
+        skipConfig: SynchronizeConfiguration? = nil,
         processTermination: @escaping ([String]?, Int?, StreamingProcessOutcome) -> Void
     ) -> ProcessHandlers {
         #if DEBUG
@@ -53,9 +59,14 @@ struct CreateStreamingHandlers {
         #endif
         let completion = StreamingProcessCompletion()
         let checkForErrors = SharedReference.shared.checkforerrorinrsyncoutput
+        let volumeIsMissing = { skipConfig.flatMap(MissingVolume.path(for:)) != nil }
         return ProcessHandlers(
             processTermination: { output, hiddenID in
                 let outcome = completion.outcome
+                if outcome == .failure, volumeIsMissing() {
+                    processTermination(output, hiddenID, .skipped)
+                    return
+                }
                 // terminationStatus may only be read once the process has exited.
                 let exitStatus = completion.process.flatMap { $0.isRunning ? nil : $0.terminationStatus }
                 if reportUnreportedFailure,
@@ -80,6 +91,10 @@ struct CreateStreamingHandlers {
             propagateError: { error in
                 completion.hadError = true
                 if let error = error as? RsyncProcessError, case .processCancelled = error {
+                    return
+                }
+                // Reported once, after estimate or execute, instead of per task.
+                if volumeIsMissing() {
                     return
                 }
                 if let processError = error as? RsyncProcessError,

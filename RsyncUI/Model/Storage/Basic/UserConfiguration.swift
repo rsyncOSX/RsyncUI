@@ -34,6 +34,8 @@ struct UserConfiguration: @MainActor Codable {
     var sidebarishidden: Int = -1
     /// Observe mounting local atteched discs
     var observemountedvolumes: Int = -1
+    /// Continue estimate and execute when a volume is not mounted
+    var continueonmissingvolume: Int = -1
     /// Always show the summarized estimate view
     var alwaysshowestimateddetailsview: Int = -1
     /// Silence missing stats
@@ -70,6 +72,7 @@ struct UserConfiguration: @MainActor Codable {
         SharedReference.shared.synchronizewithouttimedelay = intToBool(synchronizewithouttimedelay)
         SharedReference.shared.sidebarishidden = intToBool(sidebarishidden)
         SharedReference.shared.observemountedvolumes = intToBool(observemountedvolumes)
+        SharedReference.shared.continueonmissingvolume = intToBool(continueonmissingvolume)
         SharedReference.shared.alwaysshowestimateddetailsview = intToBool(alwaysshowestimateddetailsview)
         SharedReference.shared.silencemissingstats = intToBool(silencemissingstats)
         SharedReference.shared.validatearguments = intToBool(validatearguments)
@@ -134,6 +137,12 @@ struct UserConfiguration: @MainActor Codable {
             observemountedvolumes = -1
         }
 
+        if let value = data.continueonmissingvolume {
+            continueonmissingvolume = value
+        } else {
+            continueonmissingvolume = -1
+        }
+
         if let value = data.alwaysshowestimateddetailsview {
             alwaysshowestimateddetailsview = value
         } else {
@@ -169,6 +178,7 @@ struct UserConfiguration: @MainActor Codable {
         synchronizewithouttimedelay = boolToInt(SharedReference.shared.synchronizewithouttimedelay)
         sidebarishidden = boolToInt(SharedReference.shared.sidebarishidden)
         observemountedvolumes = boolToInt(SharedReference.shared.observemountedvolumes)
+        continueonmissingvolume = boolToInt(SharedReference.shared.continueonmissingvolume)
         alwaysshowestimateddetailsview = boolToInt(SharedReference.shared.alwaysshowestimateddetailsview)
         silencemissingstats = boolToInt(SharedReference.shared.silencemissingstats)
         validatearguments = boolToInt(SharedReference.shared.validatearguments)

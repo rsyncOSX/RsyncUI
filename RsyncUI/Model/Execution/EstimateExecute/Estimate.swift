@@ -21,7 +21,9 @@ final class Estimate {
     private var onComplete: ((Bool) -> Void)?
 
     var stackoftasks: [Int]?
-    private let requestedIDs: Set<UUID>
+    private var requestedIDs: Set<UUID>
+    /// Tasks skipped because a local volume is not mounted
+    private(set) var skipped: [(name: String, volume: String)] = []
     private var isCancelled = false
 
     // Streaming strong references
@@ -41,6 +43,10 @@ final class Estimate {
         localprogressdetails?.estimationIsComplete()
         activeStreamingProcess = nil
         streamingHandlers = nil
+        if !skipped.isEmpty {
+            SharedReference.shared.errorobject?.alert(error: MissingVolumeNotice(tasks: skipped))
+            skipped = []
+        }
         let records = localprogressdetails?.estimatedlist ?? []
         let complete = success && Self.hasCompletePreview(records, for: requestedIDs)
         if let onComplete {
@@ -75,18 +81,6 @@ final class Estimate {
             return
         }
 
-        streamingHandlers = CreateStreamingHandlers().createResultHandlers(
-            fileHandler: { _ in },
-            processTermination: { output, hiddenID, outcome in
-                guard !self.isCancelled, outcome == .success else {
-                    self.stackoftasks = nil
-                    self.completeEstimation()
-                    return
-                }
-                self.processTermination(stringoutputfromrsync: output, hiddenID)
-            }
-        )
-
         guard
             let localhiddenID = stackoftasks?.removeFirst(),
             let config = getConfig(localhiddenID),
@@ -95,6 +89,23 @@ final class Estimate {
             completeEstimation()
             return
         }
+
+        streamingHandlers = CreateStreamingHandlers().createResultHandlers(
+            config: config,
+            fileHandler: { _ in },
+            processTermination: { output, hiddenID, outcome in
+                if !self.isCancelled, outcome == .skipped {
+                    self.skipTask(config)
+                    return
+                }
+                guard !self.isCancelled, outcome == .success else {
+                    self.stackoftasks = nil
+                    self.completeEstimation()
+                    return
+                }
+                self.processTermination(stringoutputfromrsync: output, hiddenID)
+            }
+        )
 
         itemizechanges = arguments.contains("--itemize-changes")
         // Used to display details of configuration in estimation
@@ -174,6 +185,17 @@ final class Estimate {
 }
 
 extension Estimate {
+    /// The volume is not mounted: leave the task out of this run, as if it were halted, and continue.
+    private func skipTask(_ config: SynchronizeConfiguration) {
+        let volume = MissingVolume.path(for: config) ?? ""
+        Logger.process.debugMessageOnly("Estimate: skipped \(config.backupID), volume \(volume) not mounted")
+        skipped.append(MissingVolumeNotice.entry(config, volume: volume))
+        requestedIDs.remove(config.id)
+        activeStreamingProcess = nil
+        streamingHandlers = nil
+        startEstimation()
+    }
+
     private func processTermination(stringoutputfromrsync: [String]?, _ hiddenID: Int?) {
         var adjustedoutputfromrsync = false
         var suboutput: [String]?

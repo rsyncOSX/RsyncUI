@@ -55,6 +55,12 @@ struct Logsettings: View {
                         toggleobservemountedvolumes = logsettings.observemountedvolumes
                         saveConfiguration()
                     }
+                ToggleViewDefault(text: "Continue if a volume is not mounted",
+                                  binding: $logsettings.continueonmissingvolume)
+                    .onChange(of: logsettings.continueonmissingvolume) {
+                        SharedReference.shared.continueonmissingvolume = logsettings.continueonmissingvolume
+                        saveConfiguration()
+                    }
                 ToggleViewDefault(text: "Always show estimate summary",
                                   binding: $logsettings.alwaysshowestimateddetailsview)
                     .onChange(of: logsettings.alwaysshowestimateddetailsview) {

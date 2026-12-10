@@ -5,6 +5,8 @@ enum StreamingProcessOutcome: Equatable {
     case success
     case failure
     case cancelled
+    /// rsync failed because a local volume is not mounted; the run continues
+    case skipped
 
     static func resolve(exitStatus: Int32?, signalled: Bool, hadError: Bool) -> Self {
         if signalled || exitStatus == 20 {
